@@ -1,5 +1,5 @@
 import fs from 'node:fs'
-import path from 'node:path'
+import { writeJsonAtomicSync } from '@book000/node-utils'
 
 export class Notified {
   private static get filePath(): string {
@@ -23,16 +23,7 @@ export class Notified {
 
   private static write(items: string[]): void {
     const filePath = Notified.filePath
-    const directory = fs.mkdtempSync(
-      path.join(path.dirname(filePath), '.notified-')
-    )
-    const temporaryFile = path.join(directory, 'state.json')
-    try {
-      fs.writeFileSync(temporaryFile, JSON.stringify(items))
-      fs.renameSync(temporaryFile, filePath)
-    } finally {
-      fs.rmSync(directory, { recursive: true, force: true })
-    }
+    writeJsonAtomicSync(filePath, items)
   }
 
   public static isFirst(): boolean {
