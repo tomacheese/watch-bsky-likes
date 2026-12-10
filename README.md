@@ -63,10 +63,11 @@ State is stored under `data/` (created on demand): `config.json`, `notified.json
 ## Usage
 
 ```bash
-# Run once
+# Build, then run once
+pnpm build
 pnpm start
 
-# Development mode (restarts on file changes)
+# Development mode (runs the TypeScript sources with tsx and restarts on file changes)
 pnpm dev
 
 # Run tests
@@ -75,7 +76,7 @@ pnpm test
 
 ## Docker
 
-The container runs `pnpm start` every 10 minutes.
+The container runs the compiled `node dist/main.js` every 10 minutes. The image is built from `tsc` output and contains production dependencies only (no `tsx`, `typescript`, or TypeScript sources).
 Mount the data directory at `/data` to persist the configuration, notification history, and post cache across container replacements. If you previously mounted it at `/app/data`, use the same host directory with the new mount target.
 
 ```bash

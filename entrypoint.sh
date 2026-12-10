@@ -2,7 +2,7 @@
 
 while :
 do
-  pnpm start || true
+  node --enable-source-maps dist/main.js || true
 
   # wait 10 minutes
   sleep 600

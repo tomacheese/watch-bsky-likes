@@ -6,9 +6,11 @@
   "bugs": {
     "url": "https://github.com/tomacheese/watch-bsky-likes/issues"
   },
+  "dependencies": {
+    "@book000/node-utils": "1.27.9"
+  },
   "devDependencies": {
     "@book000/eslint-config": "1.18.11",
-    "@book000/node-utils": "1.27.9",
     "@types/node": "26.6.11",
     "eslint": "10.16.0",
     "npm-run-all2": "9.1.0",
@@ -27,6 +29,7 @@
     "url": "git@github.com:tomacheese/watch-bsky-likes.git"
   },
   "scripts": {
+    "build": "tsc",
     "dev": "tsx watch ./src/main.ts",
     "fix": "run-s fix:prettier fix:eslint",
     "fix:eslint": "eslint . -c eslint.config.mjs --fix",
@@ -36,7 +39,7 @@
     "lint:prettier": "prettier --check src",
     "lint:tsc": "tsc",
     "preinstall": "npx only-allow pnpm",
-    "start": "tsx ./src/main.ts",
+    "start": "node dist/main.js",
     "generate-schema": "typescript-json-schema --required src/config.ts IConfiguration -o schema/Configuration.json",
     "test": "node --import tsx --test src/*.test.ts"
   }

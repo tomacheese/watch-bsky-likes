@@ -6,11 +6,11 @@ data_dir=$(mktemp -d)
 trap 'rm -rf "$data_dir"' EXIT
 
 for run in first replacement; do
-  docker run --rm -i --user "$(id -u):$(id -g)" -v "$data_dir:/data" --entrypoint node "$image" --import tsx - "$run" <<'NODE'
+  docker run --rm -i --user "$(id -u):$(id -g)" -v "$data_dir:/data" --entrypoint node "$image" - "$run" <<'NODE'
 const assert = require('node:assert/strict')
-const { Notified } = require('./src/notified.ts')
-const { Bluesky } = require('./src/bsky.ts')
-const { processLikes } = require('./src/process-likes.ts')
+const { Notified } = require('./dist/notified.js')
+const { Bluesky } = require('./dist/bsky.js')
+const { processLikes } = require('./dist/process-likes.js')
 
 const oldUri = 'at://did:plc:abc/app.bsky.feed.post/old'
 const newUri = 'at://did:plc:abc/app.bsky.feed.post/new'
@@ -33,7 +33,7 @@ async function run() {
     assert.equal(first, true, 'replacement should use the persisted cache')
     return Response.json({ posts: [cachedPost] })
   }
-  assert.deepEqual(await Bluesky.getPosts([oldUri]), [cachedPost])
+  assert.deepEqual((await Bluesky.getPosts([oldUri])).posts, [cachedPost])
   await processLikes([like], [post], { sendMessage: async (message) => sent.push(message) }, first)
   assert.equal(sent.length, first ? 0 : 1)
   assert.equal(Notified.isNotified(uri), true)
