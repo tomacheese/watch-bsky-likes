@@ -18,13 +18,14 @@ A TypeScript / Node.js tool that watches the likes of a Bluesky user and notifie
 - `src/process-likes.ts`: notification loop. An image post is recorded as notified only after the Discord send succeeds. On the first run (no `data/notified.json`) posts are only recorded, not sent.
 - `src/notified.ts`: persists notified post URIs to `data/notified.json` (override with `NOTIFIED_FILE`).
 - `src/config.ts`: `Configuration` (`ConfigFramework`) and its validation; the `IConfiguration` interface is the config schema.
-- Runtime data lives under `data/`: `config.json`, `notified.json`, `post_cache/` (override with `POST_CACHE_PATH`). `entrypoint.sh` (Docker) runs `pnpm start` every 10 minutes.
+- Runtime data lives under `data/`: `config.json`, `notified.json`, `post_cache/` (override with `POST_CACHE_PATH`). `entrypoint.sh` (Docker) runs `node dist/main.js` every 10 minutes.
 
 ## Commands
 
 ```bash
 pnpm install          # install dependencies (pnpm only)
-pnpm start            # run once
+pnpm build            # compile to dist/ (tsc)
+pnpm start            # run the built output once (run pnpm build first)
 pnpm dev              # watch mode
 pnpm test             # node:test via tsx (src/*.test.ts)
 pnpm lint             # prettier + eslint + tsc
@@ -37,6 +38,8 @@ pnpm generate-schema  # regenerate schema/Configuration.json from IConfiguration
 - Do not bypass type errors with `skipLibCheck`.
 - Follow the existing error message style: English, prefixed with an emoji (for example `❌`, `💡`); keep using an emoji in new messages if the surrounding messages have one.
 - Never commit secrets. `data/config.json` holds the Discord token / webhook URL; do not log these values or commit anything under `data/`.
+- Runtime imports must be in `dependencies`: the Docker image installs production dependencies only, and devDependencies such as tsx and typescript are not in the image.
+- The Dockerfile `ghcr.io/pnpm/pnpm` tag must equal the `packageManager` version in `package.json`; `src/docker-pnpm.test.ts` fails when they differ, so update the tag by hand if a pnpm bump leaves it behind.
 - When changing `IConfiguration` in `src/config.ts`, run `pnpm generate-schema`. If the interface is renamed, update the reference in the `generate-schema` script in `package.json`.
 - Notifications must go through the notified check (`src/notified.ts`); sending to Discord without it causes duplicate notifications.
 - External API responses (Bluesky embed types, missing fields, empty arrays) must not crash the process. Take particular care with the type guards and branches in `src/bsky.ts` such as `isImagePost`.
