@@ -7,7 +7,7 @@
     "url": "https://github.com/tomacheese/watch-bsky-likes/issues"
   },
   "dependencies": {
-    "@book000/node-utils": "1.27.20"
+    "@book000/node-utils": "1.27.21"
   },
   "devDependencies": {
     "@book000/eslint-config": "1.18.17",
